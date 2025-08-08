@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Title page
+{%endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="text-center">Tweet Details</h1>
+    <div class="card mb-3">
+        {% load static %}
+        {% if tweet.photo %}
+            <img src="{{ tweet.photo.url }}" class="card-img-top" alt="Tweet Image">
+        {% else %}
+            <img src="{% static 'default_image.jpg' %}" class="card-img-top" alt="Default Image">
+        {% endif %}
+        <div class="card-body">
+            <h5 class="card-title">{{ tweet.content }}</h5>
+            <p class="card-text">Posted by: {{ tweet.user.username }} on {{ tweet.created_at }}</p>
+            <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-secondary">Edit</a>
+            <form action="{% url 'tweet_delete' tweet.id %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+            </form>
+        </div>
+    </div>
+    <a href="{% url 'tweet_list' %}" class="btn btn-primary">Back to List</a>
+{%endblock %}

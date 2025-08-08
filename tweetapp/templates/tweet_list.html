@@ -1,0 +1,158 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Title page
+{%endblock %}
+
+{% block content %}
+<h1 class="text-center mt-4">Welcome to the list Page</h1>
+<p>This is a placeholder for title content.</p>
+<a class="btn btn-primary mb-4" href="{% url 'tweet_create' %}"> Create tweet</a>
+
+<div class="container-row gap-3">
+    {% for tweet in tweets %}
+        <div class="card mb-3"  style="width: 18rem;">
+            {% load static %}
+            {% if tweet.photo %}
+            <img src="{{ tweet.photo.url }}" class="card-img-top" alt="">
+            {% else %}
+            <img src="{% static 'images/default_tweet_image.jpg' %}" class="card-img-top" alt="Default Tweet Image">
+            {% endif %}
+            
+            
+            <div class="card-body">
+                <h5 class="card-title">{{ tweet.content }}</h5>
+
+                <p class="card-text">Likes: <span id="like-count-{{ tweet.id }}">{{ tweet.likes.count }}</span></p>
+                {% if user.is_authenticated %}
+                    <button 
+                        class="btn btn-outline-primary like-button" 
+                        data-tweet-id="{{ tweet.id }}" 
+                        data-liked="{{ tweet.user_has_liked|yesno:"true,false" }}">
+                        {% if tweet.user_has_liked %}
+                            Unlike
+                        {% else %}
+                            Like
+                        {% endif %}
+                    </button>
+                {% else %}
+                    <p class="text-muted">Please log in to like tweets.</p>
+                {% endif %}
+                <script>
+                    document.addEventListener('DOMContentLoaded', function() {
+                        document.querySelectorAll('.like-button').forEach(button => {
+                            button.addEventListener('click', function() {
+                                const tweetId = this.dataset.tweetId;
+                                const csrftoken = getCookie('csrftoken');  // Get CSRF token
+                                const button = this;
+
+                                fetch(`/tweet/${tweetId}/like/`, {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRFToken': csrftoken,
+                                        'X-Requested-With': 'XMLHttpRequest',
+                                    },
+                                })
+                                .then(response => response.json())
+                                .then(data => {
+                                    // Update button text
+                                    button.textContent = data.liked ? 'Unlike' : 'Like';
+
+                                    // Update like count
+                                    const countSpan = document.getElementById(`like-count-${tweetId}`);
+                                    countSpan.textContent = data.count;
+
+                                    // Update internal state
+                                    button.dataset.liked = data.liked;
+                                });
+                            });
+                        });
+
+                        // CSRF helper
+                        function getCookie(name) {
+                            let cookieValue = null;
+                            if (document.cookie && document.cookie !== '') {
+                                const cookies = document.cookie.split(';');
+                                for (let i = 0; i < cookies.length; i++) {
+                                    const cookie = cookies[i].trim();
+                                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                                        break;
+                                    }
+                                }
+                            }
+                            return cookieValue;
+                        }
+                    });
+                </script>
+                
+                <!-- likes starts here-->
+                <!--
+                <p class="card-text">Likes: {{ tweet.likes.count }}</p>
+                {% if user.is_authenticated %}
+                    <form action="{% url 'like_tweet' tweet.id %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-primary">
+                            {% if tweet.user_has_liked %}
+                                Unlike
+                            {% else %}
+                                Like
+                            {% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <p class="text-muted">Please log in to like tweets.</p>
+                {% endif %}
+                -->
+                <!-- JavaScript -->
+                <!--
+                <script>
+                document.querySelectorAll('.like-form').forEach(form => {
+                form.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const response = await fetch(this.action, {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': this.querySelector('[name=csrfmiddlewaretoken]').value,
+                            'Accept': 'application/json'
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    // Update UI elements
+                    const button = this.querySelector('.like-btn');
+                    const counter = this.querySelector('.like-count');
+                    
+                    // Toggle button appearance
+                    button.classList.toggle('btn-danger', data.status === 'liked');
+                    button.classList.toggle('btn-outline-danger', data.status !== 'liked');
+                    
+                    // Update counter
+                    counter.textContent = data.count;
+                });
+                });
+                </script>
+                -->
+
+                <!--- button added to show like count-->
+                <p class="text">Liked by: {{ tweet.like_count }} </p>
+
+                <p class="card-text">Posted by: {{ tweet.user.username }} on {{ tweet.created_at }}</p>
+                <a href="{% url 'tweet_detail' tweet.id %}" class="btn btn-primary">View</a>
+                {% if tweet.user == user %}
+                <a href="{% url 'tweet_edit' tweet.id %}" class="btn btn-secondary">Edit</a>
+                <form action="{% url 'tweet_delete' tweet.id %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    {% endfor %}
+    {% if not tweets %}
+        <p class="text-center">No tweets available.</p>
+    {% endif %}
+</div>
+{% endblock %}

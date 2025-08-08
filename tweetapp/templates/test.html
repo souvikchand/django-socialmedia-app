@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Test page
+{%endblock %}
+
+{% block content %}
+
+{% for tweet in tweets %}
+    <div class="card mb-3"  style="width: 18rem;">
+        <img src="{{ tweet.photo.url }}" class="card-img-top" alt="Tweet Image">
+        <div class="card-body">
+            <p class="card-text">Likes: <span id="like-count-{{ tweet.id }}">{{ tweet.likes.count }}</span></p>
+            {% if user.is_authenticated %}
+                <button 
+                    class="btn btn-outline-primary like-button" 
+                    data-tweet-id="{{ tweet.id }}" 
+                    data-liked="{{ tweet.user_has_liked|yesno:"true,false" }}">
+                    {% if tweet.user_has_liked %}
+                        Unlike
+                    {% else %}
+                        Like
+                    {% endif %}
+                </button>
+            {% else %}
+                <p class="text-muted">Please log in to like tweets.</p>
+            {% endif %}
+        </div>
+    </div>
+<!-- display of likes-->
+{% load static %}
+<div></div>
+
+{% endblock %}

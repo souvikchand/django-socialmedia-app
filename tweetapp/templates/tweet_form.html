@@ -1,0 +1,23 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Title page
+{%endblock %}
+
+{% block content %}
+<h1 class="text-center mt-4">Welcome to the form Page</h1>
+<p>This is a placeholder for title content.</p>
+<h2>
+    {% if from.instance.pk %}
+        Edit Tweet
+    {% else %}
+        Create Tweet
+    {% endif %}
+</h2>
+    <form method="post" enctype="multipart/form-data" class="form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit" class="btn btn-primary">Submit</button>
+    </form>
+<a href="{% url 'tweet_list' %}">Back to tweets page</a>
+{% endblock %}
